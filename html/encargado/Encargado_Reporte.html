@@ -31,6 +31,16 @@
                 <div class="falta" x-show="errores.equipo" x-text="errores.equipo"></div>
             </div>
             <div>
+                <label for="sucursal">Sucursal</label>
+                <select id="sucursal" x-model="sucursal" required>
+                    <option value="">Seleccionar sucursal</option>
+                    <option value="Puente Alto">Puente Alto</option>
+                    <option value="La Florida">La Florida</option>
+                    <option value="Providencia">Providencia</option>
+                </select>
+                <div class="falta" x-show="errores.sucursal" x-text="errores.sucursal"></div>
+            </div>
+            <div>
                 <label for="descripcion">Descripción del reporte</label>
                 <textarea id="descripcion" x-model.trim="descripcion" rows="5"
                           placeholder="Describe el problema observado..." required minlength="5"></textarea>
@@ -44,61 +54,60 @@
 
     <script>
         
+
 const CLAVE_INCIDENCIAS = 'marketops_incidencias';
 function incidenciasIniciales() { return [
-    {id: 1, equipo: 'Caja 01', tipo: 'Caja', descripcion: 'No procesa pagos', fechareporte: '2026-10-31', fecharesolucion: '2026-11-01'},
-    {id: 2, equipo: 'Caja 02', tipo: 'Caja', descripcion: 'Problema con lector de tarjetas', fechareporte: '2026-10-25', fecharesolucion: '2026-10-26'},
-    {id: 3, equipo: 'Caja 03', tipo: 'Caja', descripcion: 'La pantalla no enciende', fechareporte: '2026-10-23', fecharesolucion: null},
-    {id: 4, equipo: 'Impresora 01', tipo: 'Impresora', descripcion: 'No imprime comprobantes', fechareporte: '2026-10-23', fecharesolucion: '2026-10-24'},
-    {id: 5, equipo: 'Impresora 02', tipo: 'Impresora', descripcion: 'Impresión con baja calidad', fechareporte: '2026-10-24', fecharesolucion: '2026-10-26'},
-    {id: 6, equipo: 'Impresora 03', tipo: 'Impresora', descripcion: 'Atasco de papel', fechareporte: '2026-11-01', fecharesolucion: null},
-    {id: 7, equipo: 'Balanza 01', tipo: 'Balanza', descripcion: 'No registra el peso', fechareporte: '2026-11-01', fecharesolucion: '2026-11-02'},
-    {id: 8, equipo: 'Balanza 02', tipo: 'Balanza', descripcion: 'Lectura inestable', fechareporte: '2026-11-01', fecharesolucion: null},
-    {id: 9, equipo: 'Balanza 03', tipo: 'Balanza', descripcion: 'No enciende', fechareporte: '2026-11-01', fecharesolucion: null}
+ {id:1,sucursal:'Puente Alto',equipo:'Caja 01',tipo:'Caja',descripcion:'No procesa pagos',fechareporte:'2026-10-31',fecharesolucion:'2026-11-01'},
+ {id:2,sucursal:'La Florida',equipo:'Caja 02',tipo:'Caja',descripcion:'Problema con lector de tarjetas',fechareporte:'2026-10-25',fecharesolucion:'2026-10-26'},
+ {id:3,sucursal:'Providencia',equipo:'Caja 03',tipo:'Caja',descripcion:'La pantalla no enciende',fechareporte:'2026-10-23',fecharesolucion:null},
+ {id:4,sucursal:'Puente Alto',equipo:'Impresora 01',tipo:'Impresora',descripcion:'No imprime comprobantes',fechareporte:'2026-10-23',fecharesolucion:'2026-10-24'},
+ {id:5,sucursal:'La Florida',equipo:'Impresora 02',tipo:'Impresora',descripcion:'Impresión con baja calidad',fechareporte:'2026-10-24',fecharesolucion:'2026-10-26'},
+ {id:6,sucursal:'Providencia',equipo:'Impresora 03',tipo:'Impresora',descripcion:'Atasco de papel',fechareporte:'2026-11-01',fecharesolucion:null},
+ {id:7,sucursal:'Puente Alto',equipo:'Balanza 01',tipo:'Balanza',descripcion:'No registra el peso',fechareporte:'2026-11-01',fecharesolucion:'2026-11-02'},
+ {id:8,sucursal:'La Florida',equipo:'Balanza 02',tipo:'Balanza',descripcion:'Lectura inestable',fechareporte:'2026-11-01',fecharesolucion:null},
+ {id:9,sucursal:'Providencia',equipo:'Balanza 03',tipo:'Balanza',descripcion:'No enciende',fechareporte:'2026-11-01',fecharesolucion:null}
 ]; }
 function cargarIncidencias() {
-    try {
-        const guardadas = localStorage.getItem(CLAVE_INCIDENCIAS);
-        if (guardadas) {
-            const datos = JSON.parse(guardadas);
-            if (Array.isArray(datos)) return datos;
-        }
-    } catch (error) {
-        console.warn('No se pudieron leer las incidencias guardadas.', error);
-    }
-    const iniciales = incidenciasIniciales();
-    localStorage.setItem(CLAVE_INCIDENCIAS, JSON.stringify(iniciales));
-    return iniciales;
+ try {
+  const guardadas=localStorage.getItem(CLAVE_INCIDENCIAS);
+  if(guardadas) { const datos=JSON.parse(guardadas); if(Array.isArray(datos)) return datos; }
+ } catch(error) { console.warn('No se pudieron leer incidencias.',error); }
+ const iniciales=incidenciasIniciales();
+ guardarIncidencias(iniciales);
+ return iniciales;
 }
-function guardarIncidencias(datos) {
-    localStorage.setItem(CLAVE_INCIDENCIAS, JSON.stringify(datos));
+function guardarIncidencias(datos) { localStorage.setItem(CLAVE_INCIDENCIAS,JSON.stringify(datos)); }
+function fechaHoy() {
+ const hoy=new Date();
+ return new Date(hoy.getTime()-hoy.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
 
-        function reporteIncidencias() {
+                function reporteIncidencias() {
             return {
                 equipo: '',
+                sucursal: '',
                 descripcion: '',
-                errores: { equipo: '', descripcion: '' },
+                errores: { equipo: '', sucursal: '', descripcion: '' },
                 mensaje: '',
                 incidencias: [],
                 iniciar() { this.incidencias = cargarIncidencias(); },
                 registrar() {
-                    this.errores = { equipo: '', descripcion: '' };
+                    this.errores = { equipo: '', sucursal: '', descripcion: '' };
                     if (!this.equipo) this.errores.equipo = 'Seleccione un tipo de equipo.';
+                    if (!this.sucursal) this.errores.sucursal = 'Seleccione una sucursal.';
                     if (!this.descripcion || this.descripcion.length < 5) {
                         this.errores.descripcion = 'Ingrese una descripción de al menos 5 caracteres.';
                     }
-                    if (this.errores.equipo || this.errores.descripcion) return;
+                    if (this.errores.equipo || this.errores.sucursal || this.errores.descripcion) return;
 
                     const existentes = this.incidencias
-                        .filter(i => i.tipo === this.equipo)
+                        .filter(i => i.tipo === this.equipo && i.sucursal === this.sucursal)
                         .map(i => Number((i.equipo.match(/(\\d+)$/) || [])[1] || 0));
                     const numero = Math.max(0, ...existentes) + 1;
-                    const hoy = new Date();
-                    const fecha = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000)
-                        .toISOString().slice(0, 10);
+                    const fecha = fechaHoy();
                     const nueva = {
                         id: Math.max(0, ...this.incidencias.map(i => Number(i.id) || 0)) + 1,
+                        sucursal: this.sucursal,
                         equipo: this.equipo + ' ' + String(numero).padStart(2, '0'),
                         tipo: this.equipo,
                         descripcion: this.descripcion,
@@ -108,6 +117,7 @@ function guardarIncidencias(datos) {
                     this.incidencias.push(nueva);
                     guardarIncidencias(this.incidencias);
                     this.equipo = '';
+                    this.sucursal = '';
                     this.descripcion = '';
                     this.mensaje = 'Incidencia registrada. Ya está disponible en el historial.';
                 }
