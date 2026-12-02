@@ -1,58 +1,106 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <title>Login</title>
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="../css/login.css">
-        <link rel="manifest" href="../manifest.json">
-    </head>
-    <body class="Login">
-        <h1 class ="TituloPrincipal">
-            Bienvenido a MarketOps
-        </h1>
-        <form id="formLogin" x-data="
-        {
-            usuario: '',
-            password:  '',
-            error: {
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1E3A5F">
+    <title>MarketOps - Iniciar sesión</title>
+    <link rel="stylesheet" href="../css/login.css">
+    <link rel="manifest" href="../manifest.json">
+    <style>
+        [x-cloak] { display: none !important; }
+        .credenciales-demo { width: 100%; max-width: 400px; margin-top: 18px; padding: 16px 20px;
+            background: #EAF0F7; border: 1px solid #CBD5E1; border-radius: 8px; }
+        .credenciales-demo h2 { margin: 0 0 10px; color: #1E3A5F; font-size: 1.05rem; }
+        .credenciales-demo p { margin: 6px 0; font-size: .92rem; }
+        .mensaje-login { width: 100%; max-width: 400px; margin: 0 0 10px; padding: 10px;
+            border-radius: 5px; background: #FEE2E2; color: #991B1B; text-align: left; }
+        .Login form button:disabled { opacity: .65; cursor: wait; }
+    </style>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="Login">
+    <h1 class="TituloPrincipal">Bienvenido a MarketOps</h1>
+
+    <main x-data="loginMarketOps()" x-cloak style="width:100%; display:flex; flex-direction:column; align-items:center;">
+        <p class="mensaje-login" x-show="mensaje" x-text="mensaje" role="alert" aria-live="polite"></p>
+
+        <form id="formLogin" @submit.prevent="ingresar()" novalidate>
+            <div>
+                <label for="usuario">Usuario</label>
+                <input type="text" id="usuario" name="usuario" x-model.trim="usuario"
+                       autocomplete="username" required aria-describedby="errorUsuario">
+                <small class="falta" id="errorUsuario" x-show="errores.usuario" x-text="errores.usuario"></small>
+            </div>
+            <div>
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" x-model="password"
+                       autocomplete="current-password" required aria-describedby="errorPassword">
+                <small class="falta" id="errorPassword" x-show="errores.password" x-text="errores.password"></small>
+            </div>
+            <button type="submit" :disabled="cargando" x-text="cargando ? 'Ingresando...' : 'Ingresar'"></button>
+        </form>
+
+        <section class="credenciales-demo" aria-label="Cuentas de demostración">
+            <h2>Cuentas de demostración</h2>
+            <p><strong>Administrador:</strong> juan01</p>
+            <p><strong>Técnico:</strong> roberto01</p>
+            <p><strong>Encargado:</strong> benjamin01</p>
+            <p><strong>Contraseña para las tres cuentas:</strong> 123456</p>
+        </section>
+    </main>
+
+    <script>
+        function loginMarketOps() {
+            const cuentas = {
+                juan01: {
+                    password: '123456',
+                    rol: 'Administrador',
+                    destino: 'administrador/Admin_Inicio.html'
+                },
+                roberto01: {
+                    password: '123456',
+                    rol: 'Técnico',
+                    destino: 'tecnico/Tecnico_inicio.html'
+                },
+                benjamin01: {
+                    password: '123456',
+                    rol: 'Encargado',
+                    destino: 'encargado/Encargado_Inicio.html'
+                }
+            };
+
+            return {
                 usuario: '',
                 password: '',
-            },
-            validarform()
-            {
-                this.error.usuario = '';
-                this.error.password = '';
-                if (this.usuario === '')
-                {
-                    this.error.usuario = 'Ingrese el usuario';
+                mensaje: '',
+                cargando: false,
+                errores: { usuario: '', password: '' },
+
+                ingresar() {
+                    this.mensaje = '';
+                    this.errores = { usuario: '', password: '' };
+
+                    const nombreUsuario = this.usuario.trim().toLowerCase();
+                    if (!nombreUsuario) this.errores.usuario = 'Ingrese su nombre de usuario.';
+                    if (!this.password) this.errores.password = 'Ingrese su contraseña.';
+                    if (this.errores.usuario || this.errores.password) return;
+
+                    const cuenta = cuentas[nombreUsuario];
+                    if (!cuenta || cuenta.password !== this.password) {
+                        this.mensaje = 'Usuario o contraseña incorrectos. Revise los datos e inténtelo nuevamente.';
+                        return;
+                    }
+
+                    this.cargando = true;
+                    sessionStorage.setItem('marketops_sesion', JSON.stringify({
+                        usuario: nombreUsuario,
+                        rol: cuenta.rol
+                    }));
+                    window.location.href = cuenta.destino;
                 }
-                if (this.password === '')
-                {
-                    this.error.password = 'Ingrese el contraseña';
-                }
-            }
-        }"
-        @submit.prevent="validarform">
-        <div>
-            <label for="usuario">Usuario</label>
-            <input type="text" id="usuario" x-model="usuario">
-        </div>
-        <div class="falta" x-show="error.usuario" x-text="error.usuario">
-        </div>
-        <div>
-            <label for="password">Contraseña</label>
-            <input type="password" id="password" x-model="password">
-        </div>
-        <div class="falta" x-show="error.password" x-text="error.password"></div>
-        <button type="submit">Ingresar</button>
-        </form>
-        </div>
-        <div>
-            <a href="encargado/Encargado_Inicio.html" class="boton-demo">Ingresar como Encargado</a>
-            <a href="tecnico/Tecnico_inicio.html" class="boton-demo">Ingresar como Tecnico</a>
-            <a href="administrador/Admin_Inicio.html" class="boton-demo">Ingresar como Admin</a>
-        </div>
-    </body>
+            };
+        }
+    </script>
+</body>
 </html>
