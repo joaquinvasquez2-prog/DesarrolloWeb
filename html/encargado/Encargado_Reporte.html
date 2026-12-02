@@ -1,61 +1,118 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <title>Encargado Reporte</title>
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-        <meta charset="UTF-8">
-        <link rel="stylesheet" href="../../css/encargado.css">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-        <header>
-            <h2>MarketOps - Reporte de fallas</h2>
-            <a href="Encargado_Inicio.html">Inicio</a>
-            <a href="Encargado_Reporte.html">Reportar Fallas</a>
-            <a href="Encargado_Historial.html">Historial de incidencias</a>
-            <a href="../Login.html">Cerrar Sesion</a>
-        </header>
-        
-        <form class="reporte" action="" id="formReporte" x-data="{
-            equipo: '',
-            descripcion: '',
-            error: {
-                equipo: '',
-                descripcion: ''
-            },
-            validarform()
-            {
-                this.error.equipo = '';
-                this.error.descripcion = '';
-                if(this.equipo === '') {
-                    this.error.equipo = 'seleccione un equipo';
-                }
-                if(this.descripcion === '') {
-                    this.error.descripcion = 'Ingrese una descripcion ';
-                }
-            } 
-            
-        }"
-        @submit.prevent="validarform()">
-            <h3>Reportar Falla</h3>
-        <div>
-        <label for="Equipo Falla">Seleccionar Equipo</label>
-        <select id="Equipo Falla" x-model="equipo">
-            <option value="">Seleccionar</option>
-            <option value="Caja">Caja</option>
-            <option value="Balanza">Balanza</option>
-            <option value="Impresora">Impresora</option>
-        </select>
-        <div class="falta" x-show="error.equipo" x-text="error.equipo"></div>
-        </div>
-        <div>
-        <label for="Reporte">Descripcion del reporte</label>
-        </div>
-        <div>
-            <textarea name="Reporte" id="Reporte" x-model="descripcion"></textarea>
-            <div class="falta" x-show="error.descripcion" x-text="error.descripcion"></div>
-        </div>
-        <button type="submit">Registrar incidencia</button>
+<head>
+    <title>MarketOps - Reportar falla</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../../css/encargado.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>[x-cloak] { display: none !important; }</style>
+</head>
+<body>
+    <header>
+        <h2>MarketOps - Reporte de fallas</h2>
+        <a href="Encargado_Inicio.html">Inicio</a>
+        <a href="Encargado_Reporte.html">Reportar Fallas</a>
+        <a href="Encargado_Historial.html">Historial de incidencias</a>
+        <a href="../Login.html">Cerrar Sesión</a>
+    </header>
+
+    <main class="reporte" x-data="reporteIncidencias()" x-init="iniciar()">
+        <h3>Reportar falla</h3>
+        <form @submit.prevent="registrar()">
+            <div>
+                <label for="equipo">Seleccionar tipo de equipo</label>
+                <select id="equipo" x-model="equipo" required>
+                    <option value="">Seleccionar</option>
+                    <option value="Caja">Caja</option>
+                    <option value="Balanza">Balanza</option>
+                    <option value="Impresora">Impresora</option>
+                </select>
+                <div class="falta" x-show="errores.equipo" x-text="errores.equipo"></div>
+            </div>
+            <div>
+                <label for="descripcion">Descripción del reporte</label>
+                <textarea id="descripcion" x-model.trim="descripcion" rows="5"
+                          placeholder="Describe el problema observado..." required minlength="5"></textarea>
+                <div class="falta" x-show="errores.descripcion" x-text="errores.descripcion"></div>
+            </div>
+            <p x-show="mensaje" x-text="mensaje" role="status"
+               style="padding:10px; background:#E8F5E9; color:#216E39; border-radius:4px;"></p>
+            <button type="submit">Registrar incidencia</button>
         </form>
-    </body>
+    </main>
+
+    <script>
+        
+const CLAVE_INCIDENCIAS = 'marketops_incidencias';
+function incidenciasIniciales() { return [
+    {id: 1, equipo: 'Caja 01', tipo: 'Caja', descripcion: 'No procesa pagos', fechareporte: '2026-10-31', fecharesolucion: '2026-11-01'},
+    {id: 2, equipo: 'Caja 02', tipo: 'Caja', descripcion: 'Problema con lector de tarjetas', fechareporte: '2026-10-25', fecharesolucion: '2026-10-26'},
+    {id: 3, equipo: 'Caja 03', tipo: 'Caja', descripcion: 'La pantalla no enciende', fechareporte: '2026-10-23', fecharesolucion: null},
+    {id: 4, equipo: 'Impresora 01', tipo: 'Impresora', descripcion: 'No imprime comprobantes', fechareporte: '2026-10-23', fecharesolucion: '2026-10-24'},
+    {id: 5, equipo: 'Impresora 02', tipo: 'Impresora', descripcion: 'Impresión con baja calidad', fechareporte: '2026-10-24', fecharesolucion: '2026-10-26'},
+    {id: 6, equipo: 'Impresora 03', tipo: 'Impresora', descripcion: 'Atasco de papel', fechareporte: '2026-11-01', fecharesolucion: null},
+    {id: 7, equipo: 'Balanza 01', tipo: 'Balanza', descripcion: 'No registra el peso', fechareporte: '2026-11-01', fecharesolucion: '2026-11-02'},
+    {id: 8, equipo: 'Balanza 02', tipo: 'Balanza', descripcion: 'Lectura inestable', fechareporte: '2026-11-01', fecharesolucion: null},
+    {id: 9, equipo: 'Balanza 03', tipo: 'Balanza', descripcion: 'No enciende', fechareporte: '2026-11-01', fecharesolucion: null}
+]; }
+function cargarIncidencias() {
+    try {
+        const guardadas = localStorage.getItem(CLAVE_INCIDENCIAS);
+        if (guardadas) {
+            const datos = JSON.parse(guardadas);
+            if (Array.isArray(datos)) return datos;
+        }
+    } catch (error) {
+        console.warn('No se pudieron leer las incidencias guardadas.', error);
+    }
+    const iniciales = incidenciasIniciales();
+    localStorage.setItem(CLAVE_INCIDENCIAS, JSON.stringify(iniciales));
+    return iniciales;
+}
+function guardarIncidencias(datos) {
+    localStorage.setItem(CLAVE_INCIDENCIAS, JSON.stringify(datos));
+}
+
+        function reporteIncidencias() {
+            return {
+                equipo: '',
+                descripcion: '',
+                errores: { equipo: '', descripcion: '' },
+                mensaje: '',
+                incidencias: [],
+                iniciar() { this.incidencias = cargarIncidencias(); },
+                registrar() {
+                    this.errores = { equipo: '', descripcion: '' };
+                    if (!this.equipo) this.errores.equipo = 'Seleccione un tipo de equipo.';
+                    if (!this.descripcion || this.descripcion.length < 5) {
+                        this.errores.descripcion = 'Ingrese una descripción de al menos 5 caracteres.';
+                    }
+                    if (this.errores.equipo || this.errores.descripcion) return;
+
+                    const existentes = this.incidencias
+                        .filter(i => i.tipo === this.equipo)
+                        .map(i => Number((i.equipo.match(/(\\d+)$/) || [])[1] || 0));
+                    const numero = Math.max(0, ...existentes) + 1;
+                    const hoy = new Date();
+                    const fecha = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000)
+                        .toISOString().slice(0, 10);
+                    const nueva = {
+                        id: Math.max(0, ...this.incidencias.map(i => Number(i.id) || 0)) + 1,
+                        equipo: this.equipo + ' ' + String(numero).padStart(2, '0'),
+                        tipo: this.equipo,
+                        descripcion: this.descripcion,
+                        fechareporte: fecha,
+                        fecharesolucion: null
+                    };
+                    this.incidencias.push(nueva);
+                    guardarIncidencias(this.incidencias);
+                    this.equipo = '';
+                    this.descripcion = '';
+                    this.mensaje = 'Incidencia registrada. Ya está disponible en el historial.';
+                }
+            };
+        }
+    </script>
+</body>
 </html>
