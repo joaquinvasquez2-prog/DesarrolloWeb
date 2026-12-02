@@ -1,254 +1,304 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <title>Admin Inicio</title>
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="../../css/admin.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-        <header>
+    <title>MarketOps - Panel Administrador</title>
+    <link rel="stylesheet" href="../../css/admin.css">
+    <style>[x-cloak] { display: none !important; }</style>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+    <header>
         <h2>MarketOps - Panel Administrador</h2>
         <a href="Admin_Inicio.html">Inicio</a>
         <a href="../Login.html">Cerrar Sesión</a>
-        </header>
-        <div class="TablaAdmin" x-data="{
-            rolfiltro: '',
-            sucursalfiltro: '',
-            usuarios: [
-                { nombre: 'Juan', usuario: 'juan01', rol: 'Administrador', sucursal: 'Puente Alto' },
-                { nombre: 'Roberto', usuario: 'roberto01', rol: 'Tecnico', sucursal: 'La Florida' },
-                { nombre: 'Benjamin', usuario: 'benjamin01', rol: 'Encargado', sucursal: 'Providencia' }
-            ],
-            get filtrados() {
-                return this.usuarios.filter (i =>
-                (this.rolfiltro === '' || i.rol === this.rolfiltro) &&
-                (this.sucursalfiltro === '' || i.sucursal === this.sucursalfiltro)
-                );
-            }
-        }">
-        <div class ="filtros">
-            <select x-model="rolfiltro">
-                <option value="">Todos los roles</option>
-                <option value="Administrador">Administrador</option>
-                <option value="Tecnico">Tecnico</option>
-                <option value="Encargado">Encargado</option>
-            </select>
-            <select x-model ="sucursalfiltro">
-                <option value="">Todas las Sucursales</option>
-                <option value="Puente Alto">Puente Alto</option>
-                <option value="La Florida">La Florida</option>
-                <option value="Providencia">Providencia</option>
-            </select>
-        </div>
-        <table>
-            <tr>
-                <th>Sucursal</th>
-                <th>Nombre</th>
-                <th>Usuario</th>
-                <th>Rol</th>
-                <th></th>
-            </tr>
-            <template x-for="i in filtrados">
-                <tr>
-                    <td x-text="i.sucursal"></td>
-                    <td x-text="i.nombre"></td>
-                    <td x-text="i.usuario"></td>
-                    <td x-text="i.rol"></td>
-                    <td><button type="button">Editar</button></td>
-                    <td><button type="button">Eliminar</button></td>
-                </tr>
-            </template>
-        </table>
-        </div>
+    </header>
 
+    <main class="contenido" x-data="administradorUsuarios()" x-init="iniciar()">
+        <h2>Gestión de usuarios</h2>
 
+        <section class="Creacion" style="max-width: 100%; margin-top: 15px;">
+            <h2>Usuarios registrados</h2>
+            <div class="filtros" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                <input type="search" placeholder="Buscar por nombre o usuario..." x-model.trim="busqueda"
+                       aria-label="Buscar usuarios" style="flex:1; min-width:210px;">
+                <select x-model="rolFiltro" aria-label="Filtrar por rol">
+                    <option value="">Todos los roles</option>
+                    <option value="Administrador">Administrador</option>
+                    <option value="Técnico">Técnico</option>
+                    <option value="Encargado">Encargado</option>
+                </select>
+                <select x-model="sucursalFiltro" aria-label="Filtrar por sucursal">
+                    <option value="">Todas las sucursales</option>
+                    <option value="Puente Alto">Puente Alto</option>
+                    <option value="La Florida">La Florida</option>
+                    <option value="Providencia">Providencia</option>
+                </select>
+                <select x-model="orden" aria-label="Ordenar usuarios">
+                    <option value="nombre">Ordenar: nombre</option>
+                    <option value="usuario">Ordenar: usuario</option>
+                    <option value="rol">Ordenar: rol</option>
+                    <option value="sucursal">Ordenar: sucursal</option>
+                </select>
+                <button type="button" @click="direccion = direccion === 'asc' ? 'desc' : 'asc'"
+                        x-text="direccion === 'asc' ? 'Ascendente ↑' : 'Descendente ↓'"></button>
+            </div>
 
+            <p x-show="mensaje" x-text="mensaje" role="status"
+               style="padding:10px; background:#E8F5E9; color:#216E39; border-radius:4px;"></p>
 
+            <p><strong x-text="filtrados.length"></strong> usuario(s) mostrado(s) de
+               <strong x-text="usuarios.length"></strong>.</p>
 
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sucursal</th>
+                        <th>Nombre</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th colspan="2">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="persona in filtrados" :key="persona.usuario">
+                        <tr>
+                            <td x-text="persona.sucursal"></td>
+                            <td x-text="persona.nombre"></td>
+                            <td x-text="persona.usuario"></td>
+                            <td x-text="persona.rol"></td>
+                            <td><button type="button" @click="abrirEdicion(persona)">Editar</button></td>
+                            <td><button type="button" @click="eliminarUsuario(persona.usuario)"
+                                        style="background:#A93226;">Eliminar</button></td>
+                        </tr>
+                    </template>
+                    <tr x-show="filtrados.length === 0">
+                        <td colspan="6">No se encontraron usuarios con esos filtros.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        <div class="Creacion">
-            <h2>Nuevo Usuario</h2>
-            <form action="" id="formnuevo" x-data="{
-                nombre: '', usuario: '', password: '', rol: '', sucursal: '',
-                error: {
-                    nombre: '',
-                    usuario: '',
-                    password: '',
-                    rol: '',
-                    sucursal: ''
-                },
-                validarform(){
-                    this.error.nombre = '';
-                    this.error.usuario = '';
-                    this.error.password = '';
-                    this.error.rol = '';
-                    this.error.sucursal = '';
-                    if(this.nombre === '')
-                    {
-                        this.error.nombre = 'Ingrese el nombre completo';
-                    }
-                    if(this.usuario === '')
-                    {
-                        this.error.usuario = 'Ingrese el nombre de usuario';
-                    }
-                    if(this.password === '')
-                    {
-                        this.error.password = 'Ingrese la contraseña';
-                    }
-                    if(this.rol === '')
-                    {
-                        this.error.rol = 'Ingrese el rol';
-                    }
-                    if(this.rol === '')
-                    {
-                        this.error.sucursal = 'Ingrese la sucursal';
-                    }
-                }
-            }" @submit.prevent="validarform">
+        <section class="Creacion">
+            <h2>Nuevo usuario</h2>
+            <form @submit.prevent="crearUsuario()">
                 <div>
-                    <label for="nombre">Nombre Completo</label>
-                    <input type="text" id="nombre" x-model="nombre">
-                    <div class="falta" x-show="error.nombre" x-text="error.nombre"></div>
+                    <label for="nombre">Nombre completo</label>
+                    <input id="nombre" type="text" x-model.trim="nuevo.nombre" required>
+                    <small class="falta" x-show="errores.nombre" x-text="errores.nombre"></small>
                 </div>
                 <div>
-                    <label for="usuario">Nombre de Usuario</label>
-                    <input type="text" id="usuario" x-model="usuario">
-                    <div class="falta" x-show="error.usuario" x-text="error.usuario"></div>
+                    <label for="usuario">Nombre de usuario</label>
+                    <input id="usuario" type="text" x-model.trim="nuevo.usuario" required>
+                    <small class="falta" x-show="errores.usuario" x-text="errores.usuario"></small>
                 </div>
                 <div>
-                    <label for="contraseña">Contraseña</label>
-                    <input type="password" id="contraseña" x-model="password">
-                    <div class="falta" x-show="error.password" x-text="error.password"></div>
+                    <label for="contrasena">Contraseña (solo para la demostración)</label>
+                    <input id="contrasena" type="password" x-model="nuevo.password" minlength="6" required>
+                    <small class="falta" x-show="errores.password" x-text="errores.password"></small>
                 </div>
                 <div>
-                    <label for="rol">Seleccionar Rol</label>
-                    <select name="rol" id="rol" x-model="rol">
+                    <label for="rol">Rol</label>
+                    <select id="rol" x-model="nuevo.rol" required>
                         <option value="">Seleccionar</option>
-                        <option value="Admin">Administrador</option>
+                        <option value="Administrador">Administrador</option>
                         <option value="Encargado">Encargado</option>
-                        <option value="Tecnico">Tecnico</option>
+                        <option value="Técnico">Técnico</option>
                     </select>
-                <div class="falta" x-show="error.rol" x-text="error.rol"></div>
+                    <small class="falta" x-show="errores.rol" x-text="errores.rol"></small>
                 </div>
                 <div>
                     <label for="sucursal">Sucursal</label>
-                    <select name="sucursal" id="sucursal" x-model="sucursal">
+                    <select id="sucursal" x-model="nuevo.sucursal" required>
                         <option value="">Seleccionar</option>
                         <option value="Puente Alto">Puente Alto</option>
                         <option value="La Florida">La Florida</option>
                         <option value="Providencia">Providencia</option>
                     </select>
-                <div class="falta" x-show="error.sucursal" x-text="error.sucursal"></div>
+                    <small class="falta" x-show="errores.sucursal" x-text="errores.sucursal"></small>
                 </div>
-                <button type="submit">Registrar</button>
+                <button type="submit">Registrar usuario</button>
             </form>
-        </div>
+        </section>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        
-        <div class="Creacion">
-                <h2>Editar Usuario</h2>
-                <form action="" id="formeditar">
-                    <div>
-                        <label for="editNombre">Nombre Completo</label>
-                        <input type="text" id="editNombre">
-                    </div>
-                    <div>
-                        <label for="editUsuario">Nombre de Usuario</label>
-                        <input type="text" id="editUsuario">
-                    </div>
-                    <div>
-                        <label for="editpassword">Nueva Contraseña (opcional) </label>
-                        <input type="password" id="editpassword">
-                    </div>
-                    <div>
-                        <label for="editrol">Rol</label>
-                        <select id="editrol">
-                            <option value="Administrador" selected>Administrador</option>
-                            <option value="Encargado">Encargado</option>
-                            <option value="Técnico">Técnico</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="editsucursal">Sucursal</label>
-                        <select id="editsucursal">
-                            <option value="Puente Alto" selected>Puente Alto</option>
-                            <option value="La Florida">La Florida</option>
-                            <option value="Providencia">Providencia</option>
-                        </select>
-                    </div>
-                    <button type="submit">Guardar cambios</button>
-                </form>
-            </div>
+        <section class="Creacion" x-show="usuarioEditando !== null" x-cloak>
+            <h2>Editar usuario</h2>
+            <form @submit.prevent="guardarEdicion()">
+                <div>
+                    <label for="editNombre">Nombre completo</label>
+                    <input id="editNombre" type="text" x-model.trim="edicion.nombre" required>
+                </div>
+                <div>
+                    <label for="editUsuario">Nombre de usuario</label>
+                    <input id="editUsuario" type="text" x-model.trim="edicion.usuario" required>
+                </div>
+                <div>
+                    <label for="editPassword">Nueva contraseña (opcional)</label>
+                    <input id="editPassword" type="password" x-model="edicion.password" minlength="6">
+                    <small>La contraseña es solo un dato de demostración y no se almacena.</small>
+                </div>
+                <div>
+                    <label for="editRol">Rol</label>
+                    <select id="editRol" x-model="edicion.rol" required>
+                        <option value="Administrador">Administrador</option>
+                        <option value="Encargado">Encargado</option>
+                        <option value="Técnico">Técnico</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="editSucursal">Sucursal</label>
+                    <select id="editSucursal" x-model="edicion.sucursal" required>
+                        <option value="Puente Alto">Puente Alto</option>
+                        <option value="La Florida">La Florida</option>
+                        <option value="Providencia">Providencia</option>
+                    </select>
+                </div>
+                <button type="submit">Guardar cambios</button>
+                <button type="button" @click="cancelarEdicion()" style="background:#64748B;">Cancelar</button>
+            </form>
+        </section>
     </main>
+
     <script>
-        const botonesEditar = document.querySelectorAll('td button[type="button"]');
-        botonesEditar.forEach((boton) => {
-        boton.addEventListener('click', () => {
-        const fila = boton.closest('tr');
-        const nombreUsuario = fila.children[1].textContent;
-        confirm(`¿Editar al usuario ${nombreUsuario}?`);
-        })  
-    })
+        function administradorUsuarios() {
+            const datosIniciales = [
+                { nombre: 'Juan', usuario: 'juan01', rol: 'Administrador', sucursal: 'Puente Alto' },
+                { nombre: 'Roberto', usuario: 'roberto01', rol: 'Técnico', sucursal: 'La Florida' },
+                { nombre: 'Benjamin', usuario: 'benjamin01', rol: 'Encargado', sucursal: 'Providencia' }
+            ];
+
+            return {
+                usuarios: [],
+                rolFiltro: '',
+                sucursalFiltro: '',
+                busqueda: '',
+                orden: 'nombre',
+                direccion: 'asc',
+                mensaje: '',
+                usuarioEditando: null,
+                nuevo: { nombre: '', usuario: '', password: '', rol: '', sucursal: '' },
+                edicion: { nombre: '', usuario: '', password: '', rol: '', sucursal: '' },
+                errores: { nombre: '', usuario: '', password: '', rol: '', sucursal: '' },
+
+                iniciar() {
+                    try {
+                        const guardados = localStorage.getItem('marketops_usuarios');
+                        this.usuarios = guardados ? JSON.parse(guardados) : datosIniciales;
+                        if (!Array.isArray(this.usuarios)) this.usuarios = datosIniciales;
+                        this.persistir();
+                    } catch (error) {
+                        this.usuarios = datosIniciales;
+                        this.mensaje = 'No fue posible leer los datos guardados; se cargaron los datos de prueba.';
+                    }
+                },
+
+                get filtrados() {
+                    const texto = this.busqueda.toLocaleLowerCase('es');
+                    return this.usuarios
+                        .filter(u =>
+                            (!this.rolFiltro || u.rol === this.rolFiltro) &&
+                            (!this.sucursalFiltro || u.sucursal === this.sucursalFiltro) &&
+                            (!texto || u.nombre.toLocaleLowerCase('es').includes(texto) ||
+                                      u.usuario.toLocaleLowerCase('es').includes(texto))
+                        )
+                        .slice()
+                        .sort((a, b) => {
+                            const comparacion = String(a[this.orden]).localeCompare(String(b[this.orden]), 'es');
+                            return this.direccion === 'asc' ? comparacion : -comparacion;
+                        });
+                },
+
+                persistir() {
+                    try {
+                        localStorage.setItem('marketops_usuarios', JSON.stringify(this.usuarios));
+                    } catch (error) {
+                        this.mensaje = 'No se pudieron guardar los cambios en este navegador.';
+                    }
+                },
+
+                limpiarFormulario() {
+                    this.nuevo = { nombre: '', usuario: '', password: '', rol: '', sucursal: '' };
+                    this.errores = { nombre: '', usuario: '', password: '', rol: '', sucursal: '' };
+                },
+
+                crearUsuario() {
+                    this.errores = { nombre: '', usuario: '', password: '', rol: '', sucursal: '' };
+                    if (!this.nuevo.nombre) this.errores.nombre = 'Ingrese el nombre completo.';
+                    if (!this.nuevo.usuario) this.errores.usuario = 'Ingrese un nombre de usuario.';
+                    if (this.nuevo.password.length < 6) this.errores.password = 'La contraseña debe tener al menos 6 caracteres.';
+                    if (!this.nuevo.rol) this.errores.rol = 'Seleccione un rol.';
+                    if (!this.nuevo.sucursal) this.errores.sucursal = 'Seleccione una sucursal.';
+                    if (Object.values(this.errores).some(Boolean)) return;
+
+                    if (this.usuarios.some(u => u.usuario.toLowerCase() === this.nuevo.usuario.toLowerCase())) {
+                        this.errores.usuario = 'Ese nombre de usuario ya existe.';
+                        return;
+                    }
+
+                    this.usuarios.push({
+                        nombre: this.nuevo.nombre,
+                        usuario: this.nuevo.usuario,
+                        rol: this.nuevo.rol,
+                        sucursal: this.nuevo.sucursal
+                    });
+                    this.persistir();
+                    this.limpiarFormulario();
+                    this.mensaje = 'Usuario registrado correctamente.';
+                },
+
+                abrirEdicion(persona) {
+                    this.usuarioEditando = persona.usuario;
+                    this.edicion = { ...persona, password: '' };
+                    this.mensaje = 'Editando a ' + persona.nombre + '.';
+                },
+
+                guardarEdicion() {
+                    if (!this.edicion.nombre || !this.edicion.usuario || !this.edicion.rol || !this.edicion.sucursal) {
+                        this.mensaje = 'Complete todos los campos obligatorios de edición.';
+                        return;
+                    }
+                    const duplicado = this.usuarios.some(u =>
+                        u.usuario.toLowerCase() === this.edicion.usuario.toLowerCase() &&
+                        u.usuario !== this.usuarioEditando
+                    );
+                    if (duplicado) {
+                        this.mensaje = 'Ese nombre de usuario ya está ocupado.';
+                        return;
+                    }
+
+                    const indice = this.usuarios.findIndex(u => u.usuario === this.usuarioEditando);
+                    if (indice === -1) return;
+                    this.usuarios[indice] = {
+                        nombre: this.edicion.nombre,
+                        usuario: this.edicion.usuario,
+                        rol: this.edicion.rol,
+                        sucursal: this.edicion.sucursal
+                    };
+                    this.persistir();
+                    this.usuarioEditando = null;
+                    this.edicion = { nombre: '', usuario: '', password: '', rol: '', sucursal: '' };
+                    this.mensaje = 'Cambios guardados correctamente.';
+                },
+
+                cancelarEdicion() {
+                    this.usuarioEditando = null;
+                    this.edicion = { nombre: '', usuario: '', password: '', rol: '', sucursal: '' };
+                    this.mensaje = '';
+                },
+
+                eliminarUsuario(usuario) {
+                    const persona = this.usuarios.find(u => u.usuario === usuario);
+                    if (!persona || !confirm('¿Seguro que deseas eliminar a ' + persona.nombre + '?')) return;
+                    this.usuarios = this.usuarios.filter(u => u.usuario !== usuario);
+                    if (this.usuarioEditando === usuario) this.cancelarEdicion();
+                    this.persistir();
+                    this.mensaje = 'Usuario eliminado correctamente.';
+                }
+            };
+        }
     </script>
+</body>
+</html>
     </body>
 </html>
