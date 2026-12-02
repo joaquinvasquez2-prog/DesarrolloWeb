@@ -1,100 +1,155 @@
 <!DOCTYPE html>
-<html lang="es"> 
-    <head>
-        <title>Encargado Historial</title>
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-        <meta charset="UTF-8">
-        <link rel="stylesheet" href="../../css/encargado.css">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-        <header>
-            <h2>MarketOps - Historial de incidencias</h2>
-            <a href="Encargado_Inicio.html">Inicio</a>
-            <a href="Encargado_Reporte.html">Reportar Fallas</a>
-            <a href="Encargado_Historial.html">Historial de incidencias</a>
-            <a href="../Login.html">Cerrar Sesion</a>
-        </header>
-        <div class="contenido" x-data="{
-            filtrotipo: '',
-            filtroestado: '',
-            incidencias: [
-            {id: 1,equipo: 'Caja 01',tipo: 'Caja', descripcion: 'No procesa pagos',fechareporte: '2026-10-31',fecharesolucion: '2026-11-1'},            
-            {id: 2,equipo: 'Caja 02',tipo: 'Caja', descripcion: 'xd',fechareporte: '2026-10-25',fecharesolucion: '2026-10-26'},
-            {id: 3,equipo: 'Caja 03',tipo: 'Caja', descripcion: 'sicseven',fechareporte: '2026-10-23',fecharesolucion: null},
-            {id: 4,equipo: 'Impresora 01',tipo: 'Impresora', descripcion: 'xd',fechareporte: '2026-10-23',fecharesolucion: '2026-10-24'},
-            {id: 5,equipo: 'Impresora 02',tipo: 'Impresora', descripcion: 'xd',fechareporte: '2026-10-24',fecharesolucion: '2026-10-26'},
-            {id: 6,equipo: 'Impresora 03',tipo: 'Impresora', descripcion: 'a',fechareporte: '2026-11-1',fecharesolucion: null},
-            {id: 7,equipo: 'Balanza 01',tipo: 'Balanza', descripcion: 'e',fechareporte: '2026-11-1',fecharesolucion: '2026-11-2'},
-            {id: 8,equipo: 'Balanza 02',tipo: 'Balanza', descripcion: 'quien es json',fechareporte:'2026-11-1',fecharesolucion: null},
-            {id: 9,equipo: 'Balanza 03',tipo: 'Balanza', descripcion: 'xd',fechareporte: '2026-11-1',fecharesolucion: null}            
-            ],
-            get nincidencias()
-            {
-                return this.incidencias.length;
-            },
-            get resueltas ()
-            {
-                return this.incidencias.filter(i => i.fecharesolucion !== null).length;
-            },
-            get pendientes ()
-            {
-                return this.incidencias.filter(i => i.fecharesolucion === null).length;
-            },
-            get filtrados ()
-            {
-                return this.incidencias.filter(i =>
-                (this.filtrotipo === '' || i.tipo === this.filtrotipo) &&
-                (this.filtroestado === '' || this.estado(i) === this.filtroestado)
-                );   
-            },
-            estado(i) {
-                if (i.fecharesolucion === null)
-                {
-                    return 'Pendiente';
-                }
-                return 'Resuelta';
-            }
-        }">
-        <!--FALTA ORDENARPORFECHAFALTA ORDENARPORFECHAFALTA ORDENARPORFECHAFALTA ORDENARPORFECHAFALTA ORDENARPORFECHAFALTA ORDENARPORFECHAFALTA ORDENARPORFECHAFALTA ORDENARPORFECHA -->
-            <ul>
-                <li>Total incidencias: <div x-text="nincidencias"></div></li>
-                <li>Resueltas: <div x-text="resueltas"></div></li>
-                <li>Pendientes: <div x-text="pendientes"></div></li>
-            </ul>
-        <select x-model="filtrotipo">
-            <option value="">Todos</option>
-            <option>Caja</option>
-            <option>Balanza</option>
-            <option>Impresora</option>
-        </select>
-        <select x-model="filtroestado">
-        <option value="">Todos</option>
-            <option>Resuelta</option>
-            <option>Pendiente</option>
-        </select>
+<html lang="es">
+<head>
+    <title>MarketOps - Historial de incidencias</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../../css/encargado.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+    <header>
+        <h2>MarketOps - Historial de incidencias</h2>
+        <a href="Encargado_Inicio.html">Inicio</a>
+        <a href="Encargado_Reporte.html">Reportar Fallas</a>
+        <a href="Encargado_Historial.html">Historial de incidencias</a>
+        <a href="../Login.html">Cerrar Sesión</a>
+    </header>
+
+    <main class="contenido" x-data="historialIncidencias()" x-init="iniciar()">
+        <h2>Historial de incidencias</h2>
+
+        <section class="resumen" style="display:flex; flex-wrap:wrap; gap:20px;">
+            <p>Total mostradas: <strong x-text="filtrados.length"></strong></p>
+            <p>Resueltas: <strong x-text="resueltas"></strong></p>
+            <p>Pendientes: <strong x-text="pendientes"></strong></p>
+        </section>
+
+        <section style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:15px 0;">
+            <label for="filtroTipo">Tipo:</label>
+            <select id="filtroTipo" x-model="filtrotipo">
+                <option value="">Todos</option>
+                <option value="Caja">Caja</option>
+                <option value="Balanza">Balanza</option>
+                <option value="Impresora">Impresora</option>
+            </select>
+            <label for="filtroEstado">Estado:</label>
+            <select id="filtroEstado" x-model="filtroestado">
+                <option value="">Todos</option>
+                <option value="Resuelta">Resuelta</option>
+                <option value="Pendiente">Pendiente</option>
+            </select>
+            <label for="orden">Ordenar por:</label>
+            <select id="orden" x-model="orden">
+                <option value="fechareporte">Fecha de reporte</option>
+                <option value="equipo">Equipo</option>
+                <option value="tipo">Tipo</option>
+                <option value="estado">Estado</option>
+            </select>
+            <button type="button" @click="direccion = direccion === 'asc' ? 'desc' : 'asc'"
+                    x-text="direccion === 'asc' ? 'Ascendente ↑' : 'Descendente ↓'"></button>
+        </section>
+
+        <p x-show="mensaje" x-text="mensaje" role="status"></p>
+
         <table>
-    <thead>
-        <tr>
-            <th>Tipo</th>
-            <th>Equipo</th>
-            <th>Incidencia Reportada</th>
-            <th>Fecha reporte</th>
-            <th>Fecha resolucion</th>
-        </tr>
-    </thead>
-        <tbody>
-            <template x-for="i in filtrados">
+            <thead>
                 <tr>
-                    <td x-text ="i.tipo"></td>
-                    <td x-text="i.equipo"></td>
-                    <td x-text ="i.descripcion"></td>
-                    <td x-text ="i.fechareporte"></td>
-                    <td x-text ="i.fecharesolucion"></td>
+                    <th>Tipo</th>
+                    <th>Equipo</th>
+                    <th>Incidencia reportada</th>
+                    <th>Fecha reporte</th>
+                    <th>Fecha resolución</th>
+                    <th>Estado</th>
                 </tr>
-            </template>
-        </tbody>
-        </table> 
-        </div>
-    </body>
+            </thead>
+            <tbody>
+                <template x-for="incidencia in filtrados" :key="incidencia.id">
+                    <tr>
+                        <td x-text="incidencia.tipo"></td>
+                        <td x-text="incidencia.equipo"></td>
+                        <td x-text="incidencia.descripcion"></td>
+                        <td x-text="incidencia.fechareporte"></td>
+                        <td x-text="incidencia.fecharesolucion || '—'"></td>
+                        <td x-text="estado(incidencia)"></td>
+                    </tr>
+                </template>
+                <tr x-show="filtrados.length === 0">
+                    <td colspan="6">No hay incidencias que coincidan con los filtros.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p style="margin-top:15px;"><a href="Encargado_Reporte.html">Registrar otra incidencia</a></p>
+    </main>
+
+    <script>
+        
+const CLAVE_INCIDENCIAS = 'marketops_incidencias';
+function incidenciasIniciales() { return [
+    {id: 1, equipo: 'Caja 01', tipo: 'Caja', descripcion: 'No procesa pagos', fechareporte: '2026-10-31', fecharesolucion: '2026-11-01'},
+    {id: 2, equipo: 'Caja 02', tipo: 'Caja', descripcion: 'Problema con lector de tarjetas', fechareporte: '2026-10-25', fecharesolucion: '2026-10-26'},
+    {id: 3, equipo: 'Caja 03', tipo: 'Caja', descripcion: 'La pantalla no enciende', fechareporte: '2026-10-23', fecharesolucion: null},
+    {id: 4, equipo: 'Impresora 01', tipo: 'Impresora', descripcion: 'No imprime comprobantes', fechareporte: '2026-10-23', fecharesolucion: '2026-10-24'},
+    {id: 5, equipo: 'Impresora 02', tipo: 'Impresora', descripcion: 'Impresión con baja calidad', fechareporte: '2026-10-24', fecharesolucion: '2026-10-26'},
+    {id: 6, equipo: 'Impresora 03', tipo: 'Impresora', descripcion: 'Atasco de papel', fechareporte: '2026-11-01', fecharesolucion: null},
+    {id: 7, equipo: 'Balanza 01', tipo: 'Balanza', descripcion: 'No registra el peso', fechareporte: '2026-11-01', fecharesolucion: '2026-11-02'},
+    {id: 8, equipo: 'Balanza 02', tipo: 'Balanza', descripcion: 'Lectura inestable', fechareporte: '2026-11-01', fecharesolucion: null},
+    {id: 9, equipo: 'Balanza 03', tipo: 'Balanza', descripcion: 'No enciende', fechareporte: '2026-11-01', fecharesolucion: null}
+]; }
+function cargarIncidencias() {
+    try {
+        const guardadas = localStorage.getItem(CLAVE_INCIDENCIAS);
+        if (guardadas) {
+            const datos = JSON.parse(guardadas);
+            if (Array.isArray(datos)) return datos;
+        }
+    } catch (error) {
+        console.warn('No se pudieron leer las incidencias guardadas.', error);
+    }
+    const iniciales = incidenciasIniciales();
+    localStorage.setItem(CLAVE_INCIDENCIAS, JSON.stringify(iniciales));
+    return iniciales;
+}
+function guardarIncidencias(datos) {
+    localStorage.setItem(CLAVE_INCIDENCIAS, JSON.stringify(datos));
+}
+
+        function historialIncidencias() {
+            return {
+                incidencias: [],
+                filtrotipo: '',
+                filtroestado: '',
+                orden: 'fechareporte',
+                direccion: 'desc',
+                mensaje: '',
+                iniciar() {
+                    this.incidencias = cargarIncidencias();
+                },
+                estado(i) {
+                    return i.fecharesolucion ? 'Resuelta' : 'Pendiente';
+                },
+                get filtrados() {
+                    return this.incidencias
+                        .filter(i =>
+                            (!this.filtrotipo || i.tipo === this.filtrotipo) &&
+                            (!this.filtroestado || this.estado(i) === this.filtroestado)
+                        )
+                        .slice()
+                        .sort((a, b) => {
+                            let valorA = this.orden === 'estado' ? this.estado(a) : a[this.orden];
+                            let valorB = this.orden === 'estado' ? this.estado(b) : b[this.orden];
+                            const comparacion = String(valorA || '').localeCompare(String(valorB || ''), 'es');
+                            return this.direccion === 'asc' ? comparacion : -comparacion;
+                        });
+                },
+                get resueltas() {
+                    return this.filtrados.filter(i => this.estado(i) === 'Resuelta').length;
+                },
+                get pendientes() {
+                    return this.filtrados.filter(i => this.estado(i) === 'Pendiente').length;
+                }
+            };
+        }
+    </script>
+</body>
 </html>
