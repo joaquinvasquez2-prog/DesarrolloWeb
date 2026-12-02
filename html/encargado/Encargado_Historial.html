@@ -84,37 +84,35 @@
 
     <script>
         
+
 const CLAVE_INCIDENCIAS = 'marketops_incidencias';
 function incidenciasIniciales() { return [
-    {id: 1, equipo: 'Caja 01', tipo: 'Caja', descripcion: 'No procesa pagos', fechareporte: '2026-10-31', fecharesolucion: '2026-11-01'},
-    {id: 2, equipo: 'Caja 02', tipo: 'Caja', descripcion: 'Problema con lector de tarjetas', fechareporte: '2026-10-25', fecharesolucion: '2026-10-26'},
-    {id: 3, equipo: 'Caja 03', tipo: 'Caja', descripcion: 'La pantalla no enciende', fechareporte: '2026-10-23', fecharesolucion: null},
-    {id: 4, equipo: 'Impresora 01', tipo: 'Impresora', descripcion: 'No imprime comprobantes', fechareporte: '2026-10-23', fecharesolucion: '2026-10-24'},
-    {id: 5, equipo: 'Impresora 02', tipo: 'Impresora', descripcion: 'Impresión con baja calidad', fechareporte: '2026-10-24', fecharesolucion: '2026-10-26'},
-    {id: 6, equipo: 'Impresora 03', tipo: 'Impresora', descripcion: 'Atasco de papel', fechareporte: '2026-11-01', fecharesolucion: null},
-    {id: 7, equipo: 'Balanza 01', tipo: 'Balanza', descripcion: 'No registra el peso', fechareporte: '2026-11-01', fecharesolucion: '2026-11-02'},
-    {id: 8, equipo: 'Balanza 02', tipo: 'Balanza', descripcion: 'Lectura inestable', fechareporte: '2026-11-01', fecharesolucion: null},
-    {id: 9, equipo: 'Balanza 03', tipo: 'Balanza', descripcion: 'No enciende', fechareporte: '2026-11-01', fecharesolucion: null}
+ {id:1,sucursal:'Puente Alto',equipo:'Caja 01',tipo:'Caja',descripcion:'No procesa pagos',fechareporte:'2026-10-31',fecharesolucion:'2026-11-01'},
+ {id:2,sucursal:'La Florida',equipo:'Caja 02',tipo:'Caja',descripcion:'Problema con lector de tarjetas',fechareporte:'2026-10-25',fecharesolucion:'2026-10-26'},
+ {id:3,sucursal:'Providencia',equipo:'Caja 03',tipo:'Caja',descripcion:'La pantalla no enciende',fechareporte:'2026-10-23',fecharesolucion:null},
+ {id:4,sucursal:'Puente Alto',equipo:'Impresora 01',tipo:'Impresora',descripcion:'No imprime comprobantes',fechareporte:'2026-10-23',fecharesolucion:'2026-10-24'},
+ {id:5,sucursal:'La Florida',equipo:'Impresora 02',tipo:'Impresora',descripcion:'Impresión con baja calidad',fechareporte:'2026-10-24',fecharesolucion:'2026-10-26'},
+ {id:6,sucursal:'Providencia',equipo:'Impresora 03',tipo:'Impresora',descripcion:'Atasco de papel',fechareporte:'2026-11-01',fecharesolucion:null},
+ {id:7,sucursal:'Puente Alto',equipo:'Balanza 01',tipo:'Balanza',descripcion:'No registra el peso',fechareporte:'2026-11-01',fecharesolucion:'2026-11-02'},
+ {id:8,sucursal:'La Florida',equipo:'Balanza 02',tipo:'Balanza',descripcion:'Lectura inestable',fechareporte:'2026-11-01',fecharesolucion:null},
+ {id:9,sucursal:'Providencia',equipo:'Balanza 03',tipo:'Balanza',descripcion:'No enciende',fechareporte:'2026-11-01',fecharesolucion:null}
 ]; }
 function cargarIncidencias() {
-    try {
-        const guardadas = localStorage.getItem(CLAVE_INCIDENCIAS);
-        if (guardadas) {
-            const datos = JSON.parse(guardadas);
-            if (Array.isArray(datos)) return datos;
-        }
-    } catch (error) {
-        console.warn('No se pudieron leer las incidencias guardadas.', error);
-    }
-    const iniciales = incidenciasIniciales();
-    localStorage.setItem(CLAVE_INCIDENCIAS, JSON.stringify(iniciales));
-    return iniciales;
+ try {
+  const guardadas=localStorage.getItem(CLAVE_INCIDENCIAS);
+  if(guardadas) { const datos=JSON.parse(guardadas); if(Array.isArray(datos)) return datos; }
+ } catch(error) { console.warn('No se pudieron leer incidencias.',error); }
+ const iniciales=incidenciasIniciales();
+ guardarIncidencias(iniciales);
+ return iniciales;
 }
-function guardarIncidencias(datos) {
-    localStorage.setItem(CLAVE_INCIDENCIAS, JSON.stringify(datos));
+function guardarIncidencias(datos) { localStorage.setItem(CLAVE_INCIDENCIAS,JSON.stringify(datos)); }
+function fechaHoy() {
+ const hoy=new Date();
+ return new Date(hoy.getTime()-hoy.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
 
-        function historialIncidencias() {
+                function historialIncidencias() {
             return {
                 incidencias: [],
                 filtrotipo: '',
