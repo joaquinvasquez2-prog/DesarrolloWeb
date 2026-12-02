@@ -1,108 +1,105 @@
-  <!DOCTYPE html>
-  <html lang="es">
-    <head>
-      <title>Tecnico Sucursales</title>
-      <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-      <meta charset="UTF-8">
-      <link rel="stylesheet" href="../../css/tecnico.css">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-      <header>
-        <h2>MarketOps - Sucursales</h2>
-        <a href="Tecnico_inicio.html">Inicio</a>
-        <a href="Tecnico_Sucursales.html">Sucursales</a>
-        <a href="Tecnico_Historial.html">Historial de incidencias</a> 
-        <a href="../Login.html">Cerrar Sesion</a> 
-      </header> 
-      <main class="ContenidoPrincipal" x-data="{
-        sucursalseleccion: '',
-        sucursales:[
-        {id: 1, nombre: 'Puente Alto'},        
-        {id: 2, nombre: 'Providencia'},
-        {id: 3, nombre: 'La Florida'}        
-        ],
-        equipos: [
-        { id: 1,  sucursal: 'Puente Alto', nombre: 'Caja 01',      tipo: 'Caja',      estado: 'Funcionando' },
-        { id: 2,  sucursal: 'Puente Alto', nombre: 'Caja 02',      tipo: 'Caja',      estado: 'Fuera de servicio' },
-        { id: 3,  sucursal: 'Puente Alto', nombre: 'Caja 03',      tipo: 'Caja',      estado: 'Funcionando' },
-        { id: 4,  sucursal: 'Puente Alto', nombre: 'Impresora 01', tipo: 'Impresora', estado: 'Funcionando' },
-        { id: 5,  sucursal: 'Puente Alto', nombre: 'Impresora 02', tipo: 'Impresora', estado: 'Funcionando' },
-        { id: 6,  sucursal: 'Puente Alto', nombre: 'Impresora 03', tipo: 'Impresora', estado: 'Con falla' },
-        { id: 7,  sucursal: 'Puente Alto', nombre: 'Balanza 01',   tipo: 'Balanza',   estado: 'Con falla' },
-        { id: 8,  sucursal: 'Puente Alto', nombre: 'Balanza 02',   tipo: 'Balanza',   estado: 'Funcionando' },
-        { id: 9,  sucursal: 'Puente Alto', nombre: 'Balanza 03',   tipo: 'Balanza',   estado: 'Funcionando' },
-        { id: 10, sucursal: 'La Florida',  nombre: 'Caja 01',      tipo: 'Caja',      estado: 'Funcionando' },
-        { id: 11, sucursal: 'La Florida',  nombre: 'Caja 02',      tipo: 'Caja',      estado: 'Con falla' },
-        { id: 12, sucursal: 'La Florida',  nombre: 'Balanza 01',   tipo: 'Balanza',   estado: 'Funcionando' },
-        { id: 13, sucursal: 'La Florida',  nombre: 'Impresora 01', tipo: 'Impresora', estado: 'Con falla' },
-        { id: 14, sucursal: 'Providencia', nombre: 'Caja 01',      tipo: 'Caja',      estado: 'Funcionando' },
-        { id: 15, sucursal: 'Providencia', nombre: 'Balanza 01',   tipo: 'Balanza',   estado: 'Funcionando' },
-        { id: 16, sucursal: 'Providencia', nombre: 'Impresora 01', tipo: 'Impresora', estado: 'Funcionando' }
-        ],
-        get equipossucursal() {
-          return this.equipos.filter(i => i.sucursal === this.sucursalseleccion);
-        },
-        incidencias(nombre) {
-          return this.equipos.filter(i => i.sucursal === nombre && i.estado !== 'Funcionando').length;
-        },
-        gravedad(nombre){
-          const n = this.incidencias(nombre);
-          if (n == 0) return 'Normal';
-          if (n <= 2) return 'Media';
-          return 'Grave';
-        }
-      }">
-      <h3>Sucursales</h3>
-      <table>
-        <thead>
+ <!DOCTYPE html>
+<html lang="es">
+<head>
+  <title>MarketOps - Sucursales técnico</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../css/tecnico.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+<header>
+  <h2>MarketOps - Sucursales</h2>
+  <a href="Tecnico_inicio.html">Inicio</a>
+  <a href="Tecnico_Sucursales.html">Sucursales</a>
+  <a href="Tecnico_Historial.html">Historial de incidencias</a>
+  <a href="../Login.html">Cerrar Sesión</a>
+</header>
+<main class="ContenidoPrincipal" x-data="sucursalesTecnico()" x-init="iniciar()">
+  <h2>Sucursales y estado de equipos</h2>
+  <p x-show="mensaje" x-text="mensaje" role="status"></p>
+  <table>
+    <thead><tr><th>Sucursal</th><th>Incidencias pendientes</th><th>Gravedad</th><th>Ver equipos</th></tr></thead>
+    <tbody>
+      <template x-for="s in sucursales" :key="s">
+        <tr>
+          <td x-text="s"></td>
+          <td x-text="pendientesSucursal(s)"></td>
+          <td x-text="gravedad(s)"></td>
+          <td><button type="button" @click="sucursalSeleccionada=s">Ver equipos</button></td>
+        </tr>
+      </template>
+    </tbody>
+  </table>
+  <section x-show="sucursalSeleccionada" style="margin-top:20px;">
+    <h3>Equipos de <span x-text="sucursalSeleccionada"></span></h3>
+    <table>
+      <thead><tr><th>Equipo</th><th>Tipo</th><th>Estado actual</th><th>Incidencias pendientes</th></tr></thead>
+      <tbody>
+        <template x-for="e in equiposSucursal" :key="e.id">
           <tr>
-            <th>Sucursal</th>
-            <th>Equipos con incidencias</th>
-            <th>Gravedad</th>
-            <th>Ver equipo</th>
+            <td x-text="e.nombre"></td><td x-text="e.tipo"></td>
+            <td x-text="estadoEquipo(e)"></td>
+            <td x-text="pendientesEquipo(e)"></td>
           </tr>
-        </thead>
-        <tbody>
-          <template x-for="y in sucursales">
-            <tr>
-              <td x-text="y.nombre"></td>
-              <td x-text="incidencias(y.nombre)"></td>
-              <td x-text="gravedad(y.nombre)"></td>
-              <td><button type="button" @click="sucursalseleccion = y.nombre">Ver equipos</button></td>
-            </tr>
-          </template>
-        </tbody>
-      </table>
-      <div x-show="sucursalseleccion !== ''">
-        <h3>Equipos de <div x-text="sucursalseleccion"></div></h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Equipo</th>
-              <th>Tipo</th>
-              <th>Estado</th>
-              <th>Actualizar estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template x-for="z in equipossucursal">
-            <tr>
-              <td x-text="z.nombre"></td>
-              <td x-text="z.tipo"></td>
-              <td x-text="z.estado"></td>
-              <td>
-                <select x-model="z.estado">
-                  <option>Funcionando</option>
-                  <option>Con falla</option>
-                  <option>Fuera de servicio</option>
-                </select>
-              </td>
-            </tr>
-            </template>
-          </tbody>
-        </table>
-      </div>
-      </main> 
-    </body> 
-  </html>
+        </template>
+      </tbody>
+    </table>
+    <p>Para resolver una falla, entra a <a href="Tecnico_Historial.html">Historial de incidencias</a> y utiliza «Marcar resuelta».</p>
+  </section>
+</main>
+<script>
+
+const CLAVE_INCIDENCIAS = 'marketops_incidencias';
+function incidenciasIniciales() { return [
+ {id:1,sucursal:'Puente Alto',equipo:'Caja 01',tipo:'Caja',descripcion:'No procesa pagos',fechareporte:'2026-10-31',fecharesolucion:'2026-11-01'},
+ {id:2,sucursal:'La Florida',equipo:'Caja 02',tipo:'Caja',descripcion:'Problema con lector de tarjetas',fechareporte:'2026-10-25',fecharesolucion:'2026-10-26'},
+ {id:3,sucursal:'Providencia',equipo:'Caja 03',tipo:'Caja',descripcion:'La pantalla no enciende',fechareporte:'2026-10-23',fecharesolucion:null},
+ {id:4,sucursal:'Puente Alto',equipo:'Impresora 01',tipo:'Impresora',descripcion:'No imprime comprobantes',fechareporte:'2026-10-23',fecharesolucion:'2026-10-24'},
+ {id:5,sucursal:'La Florida',equipo:'Impresora 02',tipo:'Impresora',descripcion:'Impresión con baja calidad',fechareporte:'2026-10-24',fecharesolucion:'2026-10-26'},
+ {id:6,sucursal:'Providencia',equipo:'Impresora 03',tipo:'Impresora',descripcion:'Atasco de papel',fechareporte:'2026-11-01',fecharesolucion:null},
+ {id:7,sucursal:'Puente Alto',equipo:'Balanza 01',tipo:'Balanza',descripcion:'No registra el peso',fechareporte:'2026-11-01',fecharesolucion:'2026-11-02'},
+ {id:8,sucursal:'La Florida',equipo:'Balanza 02',tipo:'Balanza',descripcion:'Lectura inestable',fechareporte:'2026-11-01',fecharesolucion:null},
+ {id:9,sucursal:'Providencia',equipo:'Balanza 03',tipo:'Balanza',descripcion:'No enciende',fechareporte:'2026-11-01',fecharesolucion:null}
+]; }
+function cargarIncidencias() {
+ try {
+  const guardadas=localStorage.getItem(CLAVE_INCIDENCIAS);
+  if(guardadas) { const datos=JSON.parse(guardadas); if(Array.isArray(datos)) return datos; }
+ } catch(error) { console.warn('No se pudieron leer incidencias.',error); }
+ const iniciales=incidenciasIniciales();
+ guardarIncidencias(iniciales);
+ return iniciales;
+}
+function guardarIncidencias(datos) { localStorage.setItem(CLAVE_INCIDENCIAS,JSON.stringify(datos)); }
+function fechaHoy() {
+ const hoy=new Date();
+ return new Date(hoy.getTime()-hoy.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+
+function sucursalesTecnico() {
+ const equipos=[
+  {id:1,sucursal:'Puente Alto',nombre:'Caja 01',tipo:'Caja'},{id:2,sucursal:'Puente Alto',nombre:'Caja 02',tipo:'Caja'},{id:3,sucursal:'Puente Alto',nombre:'Caja 03',tipo:'Caja'},
+  {id:4,sucursal:'Puente Alto',nombre:'Impresora 01',tipo:'Impresora'},{id:5,sucursal:'Puente Alto',nombre:'Impresora 02',tipo:'Impresora'},{id:6,sucursal:'Puente Alto',nombre:'Impresora 03',tipo:'Impresora'},
+  {id:7,sucursal:'Puente Alto',nombre:'Balanza 01',tipo:'Balanza'},{id:8,sucursal:'Puente Alto',nombre:'Balanza 02',tipo:'Balanza'},{id:9,sucursal:'Puente Alto',nombre:'Balanza 03',tipo:'Balanza'},
+  {id:10,sucursal:'La Florida',nombre:'Caja 01',tipo:'Caja'},{id:11,sucursal:'La Florida',nombre:'Caja 02',tipo:'Caja'},{id:12,sucursal:'La Florida',nombre:'Balanza 01',tipo:'Balanza'},{id:13,sucursal:'La Florida',nombre:'Impresora 01',tipo:'Impresora'},
+  {id:14,sucursal:'Providencia',nombre:'Caja 01',tipo:'Caja'},{id:15,sucursal:'Providencia',nombre:'Balanza 01',tipo:'Balanza'},{id:16,sucursal:'Providencia',nombre:'Impresora 01',tipo:'Impresora'}
+ ];
+ return {
+  sucursales:['Puente Alto','La Florida','Providencia'], equipos, incidencias:[], sucursalSeleccionada:'', mensaje:'',
+  iniciar() { this.incidencias=cargarIncidencias(); },
+  get equiposSucursal() { return this.equipos.filter(e=>e.sucursal===this.sucursalSeleccionada); },
+  pendientesEquipo(e) { return this.incidencias.filter(i=>i.sucursal===e.sucursal && i.equipo===e.nombre && !i.fecharesolucion).length; },
+  estadoEquipo(e) { return this.pendientesEquipo(e)>0 ? 'Con falla' : 'Funcionando'; },
+  pendientesSucursal(s) { return this.incidencias.filter(i=>i.sucursal===s && !i.fecharesolucion).length; },
+  gravedad(s) {
+   const n=this.pendientesSucursal(s);
+   if(n===0) return 'Normal';
+   if(n<=2) return 'Media';
+   return 'Grave';
+  }
+ };
+}
+</script>
+</body>
+</html>
