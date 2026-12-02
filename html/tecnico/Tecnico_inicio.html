@@ -1,63 +1,85 @@
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <title>Encargado Inicio</title>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="../../css/tecnico.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  </head>
-    <body>
-      <header>
-        <h2>MarketOps - Panel Tecnico</h2>
-        <a href="Tecnico_inicio.html">Inicio</a>
-        <a href="Tecnico_Sucursales.html">Sucursales</a>
-        <a href="Tecnico_Historial.html">Historial de incidencias</a>
-        <a href="../Login.html">Cerrar Sesión</a>
-      </header>
-        <main class="ContenidoPrincipal">
-        <h2>Panel General de Sucursales</h2>
-        <h3>Estado general</h3>
-        <p>Equipos funcionando: 20</p>
-        <p>Equipos con falla: 5</p>
-        <p>Equipos fuera de servicio: 2</p>
-        <h3>Sucursales</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Sucursal</th>
-              <th>Incidencias</th> 
-              <th>Gravedad</th> 
-              <th>Ver</th> 
-            </tr> 
-          </thead> 
-          <tbody> 
-            <tr> 
-              <td>Puente Alto</td> 
-              <td>5</td> 
-              <td>Grave</td> 
-              <td> 
-                <a href="Tecnico_Sucursales.html">Ver sucursal</a> 
-              </td> 
-            </tr> 
-            <tr> 
-              <td>La Florida</td> 
-              <td>2</td> 
-              <td>Media</td> 
-              <td> 
-                <a href="Tecnico_Sucursales.html">Ver sucursal</a> 
-              </td> 
-            </tr> 
-            <tr> 
-              <td>Providencia</td> 
-              <td>0</td> 
-              <td>Normal</td> 
-              <td> 
-                <a href="Tecnico_Sucursales.html">Ver sucursal</a>
-              </td>
-            </tr> 
-          </tbody> 
-        </table> 
-      </main> 
-    </body>
- </html>
+<head>
+  <title>MarketOps - Panel técnico</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../css/tecnico.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+<header>
+  <h2>MarketOps - Panel Técnico</h2>
+  <a href="Tecnico_inicio.html">Inicio</a>
+  <a href="Tecnico_Sucursales.html">Sucursales</a>
+  <a href="Tecnico_Historial.html">Historial de incidencias</a>
+  <a href="../Login.html">Cerrar Sesión</a>
+</header>
+<main class="ContenidoPrincipal" x-data="panelTecnico()" x-init="iniciar()">
+  <h2>Panel general de sucursales</h2>
+  <h3>Estado general</h3>
+  <p>Incidencias pendientes: <strong x-text="pendientes"></strong></p>
+  <p>Incidencias resueltas: <strong x-text="resueltas"></strong></p>
+  <h3>Sucursales</h3>
+  <table>
+    <thead><tr><th>Sucursal</th><th>Incidencias pendientes</th><th>Gravedad</th><th>Ver</th></tr></thead>
+    <tbody>
+      <template x-for="s in sucursales" :key="s">
+        <tr>
+          <td x-text="s"></td>
+          <td x-text="pendientesSucursal(s)"></td>
+          <td x-text="gravedad(s)"></td>
+          <td><a href="Tecnico_Sucursales.html">Ver sucursal</a></td>
+        </tr>
+      </template>
+    </tbody>
+  </table>
+  <p style="margin-top:15px;"><a href="Tecnico_Historial.html">Ir a gestionar incidencias pendientes</a></p>
+</main>
+<script>
+
+const CLAVE_INCIDENCIAS = 'marketops_incidencias';
+function incidenciasIniciales() { return [
+ {id:1,sucursal:'Puente Alto',equipo:'Caja 01',tipo:'Caja',descripcion:'No procesa pagos',fechareporte:'2026-10-31',fecharesolucion:'2026-11-01'},
+ {id:2,sucursal:'La Florida',equipo:'Caja 02',tipo:'Caja',descripcion:'Problema con lector de tarjetas',fechareporte:'2026-10-25',fecharesolucion:'2026-10-26'},
+ {id:3,sucursal:'Providencia',equipo:'Caja 03',tipo:'Caja',descripcion:'La pantalla no enciende',fechareporte:'2026-10-23',fecharesolucion:null},
+ {id:4,sucursal:'Puente Alto',equipo:'Impresora 01',tipo:'Impresora',descripcion:'No imprime comprobantes',fechareporte:'2026-10-23',fecharesolucion:'2026-10-24'},
+ {id:5,sucursal:'La Florida',equipo:'Impresora 02',tipo:'Impresora',descripcion:'Impresión con baja calidad',fechareporte:'2026-10-24',fecharesolucion:'2026-10-26'},
+ {id:6,sucursal:'Providencia',equipo:'Impresora 03',tipo:'Impresora',descripcion:'Atasco de papel',fechareporte:'2026-11-01',fecharesolucion:null},
+ {id:7,sucursal:'Puente Alto',equipo:'Balanza 01',tipo:'Balanza',descripcion:'No registra el peso',fechareporte:'2026-11-01',fecharesolucion:'2026-11-02'},
+ {id:8,sucursal:'La Florida',equipo:'Balanza 02',tipo:'Balanza',descripcion:'Lectura inestable',fechareporte:'2026-11-01',fecharesolucion:null},
+ {id:9,sucursal:'Providencia',equipo:'Balanza 03',tipo:'Balanza',descripcion:'No enciende',fechareporte:'2026-11-01',fecharesolucion:null}
+]; }
+function cargarIncidencias() {
+ try {
+  const guardadas=localStorage.getItem(CLAVE_INCIDENCIAS);
+  if(guardadas) { const datos=JSON.parse(guardadas); if(Array.isArray(datos)) return datos; }
+ } catch(error) { console.warn('No se pudieron leer incidencias.',error); }
+ const iniciales=incidenciasIniciales();
+ guardarIncidencias(iniciales);
+ return iniciales;
+}
+function guardarIncidencias(datos) { localStorage.setItem(CLAVE_INCIDENCIAS,JSON.stringify(datos)); }
+function fechaHoy() {
+ const hoy=new Date();
+ return new Date(hoy.getTime()-hoy.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+
+function panelTecnico() {
+ return {
+  sucursales:['Puente Alto','La Florida','Providencia'], incidencias:[],
+  iniciar() { this.incidencias=cargarIncidencias(); },
+  get pendientes() { return this.incidencias.filter(i=>!i.fecharesolucion).length; },
+  get resueltas() { return this.incidencias.filter(i=>!!i.fecharesolucion).length; },
+  pendientesSucursal(s) { return this.incidencias.filter(i=>i.sucursal===s && !i.fecharesolucion).length; },
+  gravedad(s) {
+   const n=this.pendientesSucursal(s);
+   if(n===0) return 'Normal';
+   if(n<=2) return 'Media';
+   return 'Grave';
+  }
+ };
+}
+</script>
+</body>
+</html>
