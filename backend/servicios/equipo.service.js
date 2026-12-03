@@ -44,7 +44,7 @@ async function actualizarEstado(id, estado, usuario) {
         'Con falla',
         'Fuera de servicio'
     ];
-    if (!estadosValidos.includes(estado)) {
+    if (!estados.includes(estado)) {
         throw new Error('Estado no valido');
     }
     const equipo = await equipoRepository.actualizarEstado(

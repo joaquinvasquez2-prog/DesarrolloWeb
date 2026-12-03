@@ -1,4 +1,4 @@
-const incidenciaRepository = require('../repositorios/incidentia.repository');
+const incidenciaRepository = require('../repositorios/incidencia.repository');
 const equipoRepository = require('../repositorios/equipo.repository');
 async function obtenerTodas(usuario) {
     if (usuario.rol === 'Tecnico') {
