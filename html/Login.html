@@ -9,50 +9,107 @@
         <link rel="manifest" href="../manifest.json">
     </head>
     <body class="Login">
-        <h1 class ="TituloPrincipal">
+        <h1 class="TituloPrincipal">
             Bienvenido a MarketOps
         </h1>
-        <form id="formLogin" x-data="
-        {
+        <form id="formLogin" x-data="{
             usuario: '',
-            password:  '',
+            password: '',
+            cargando: false,
             error: {
                 usuario: '',
                 password: '',
+                general: ''
             },
-            validarform()
+            async validarform()
             {
                 this.error.usuario = '';
                 this.error.password = '';
-                if (this.usuario === '')
+                this.error.general = '';
+                if (this.usuario.trim() === '')
                 {
                     this.error.usuario = 'Ingrese el usuario';
                 }
                 if (this.password === '')
                 {
-                    this.error.password = 'Ingrese el contraseña';
+                    this.error.password = 'Ingrese la contraseña';
+                }
+                if (this.error.usuario || this.error.password)
+                {
+                    return;
+                }
+                this.cargando = true;
+                try
+                {
+                    const respuesta = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            usuario: this.usuario,
+                            password: this.password
+                        })
+                    });
+                    const datos = await respuesta.json();
+                    if (!respuesta.ok)
+                    {
+                        this.error.general = datos.mensaje;
+                        return;
+                    }
+                    sessionStorage.setItem('token', datos.token);
+                    sessionStorage.setItem(
+                        'usuario',
+                        JSON.stringify(datos.usuario)
+                    );
+                    if (datos.usuario.rol === 'Administrador')
+                    {
+                        window.location.href = 'administrador/Admin_Inicio.html';
+                    }
+                    else if (datos.usuario.rol === 'Encargado')
+                    {
+                        window.location.href = 'encargado/Encargado_Inicio.html';
+                    }
+                    else if (datos.usuario.rol === 'Tecnico')
+                    {
+                        window.location.href = 'tecnico/Tecnico_inicio.html';
+                    }
+                }
+                catch (error)
+                {
+                    this.error.general = 'Error de conexion con el servidor';
+                }
+                finally
+                {
+                    this.cargando = false;
                 }
             }
         }"
-        @submit.prevent="validarform">
-        <div>
-            <label for="usuario">Usuario</label>
-            <input type="text" id="usuario" x-model="usuario">
-        </div>
-        <div class="falta" x-show="error.usuario" x-text="error.usuario">
-        </div>
-        <div>
-            <label for="password">Contraseña</label>
-            <input type="password" id="password" x-model="password">
-        </div>
-        <div class="falta" x-show="error.password" x-text="error.password"></div>
-        <button type="submit">Ingresar</button>
+        @submit.prevent="validarform()">
+            <div>
+                <label for="usuario">Usuario</label>
+                <input type="text" id="usuario" x-model="usuario">
+            </div>
+            <div class="falta"
+                 x-show="error.usuario"
+                 x-text="error.usuario">
+            </div>
+            <div>
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" x-model="password">
+            </div>
+            <div class="falta"
+                 x-show="error.password"
+                 x-text="error.password">
+            </div>
+            <div class="falta"
+                 x-show="error.general"
+                 x-text="error.general">
+            </div>
+            <button type="submit"
+                    :disabled="cargando"
+                    x-text="cargando ? 'Ingresando' : 'Ingresar'">
+            </button>
         </form>
-        </div>
-        <div>
-            <a href="encargado/Encargado_Inicio.html" class="boton-demo">Ingresar como Encargado</a>
-            <a href="tecnico/Tecnico_inicio.html" class="boton-demo">Ingresar como Tecnico</a>
-            <a href="administrador/Admin_Inicio.html" class="boton-demo">Ingresar como Admin</a>
-        </div>
     </body>
 </html>
